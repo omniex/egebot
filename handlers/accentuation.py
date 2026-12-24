@@ -1,11 +1,6 @@
 from aiogram.types import Message
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 import random
-from database.db import (
-    register_user,
-    add_answer,
-    get_user_stats
-)
 from database.db import register_user
 from services.words import get_random_word, load_words
 from aiogram import F, Router
@@ -46,11 +41,7 @@ async def accent_handler(message: Message):
 async def new_word_handler(callback: CallbackQuery):
     word = get_random_word()
 
-    stats = get_user_stats(callback.from_user.id)
-
     text = (
-        f"✅ Правильно: {stats['correct']}  |  "
-        f"❌ Ошибки: {stats['wrong']}\n\n"
         f"{word['word']}"
     )
 
@@ -83,13 +74,6 @@ async def answer_handler(callback: CallbackQuery):
 
     is_correct = answer_index == word["correct"]
 
-    add_answer(
-        user_id=callback.from_user.id,
-        word_id=word["id"],
-        word=word["word"],
-        is_correct=is_correct
-    )
-
     if is_correct:
         result = "Правильно!"
         await callback.answer(result)
@@ -101,11 +85,8 @@ async def answer_handler(callback: CallbackQuery):
 
 
     next_word = get_random_word()
-    stats = get_user_stats(callback.from_user.id)
 
     text = (
-        f"✅ Правильно: {stats['correct']}  |  "
-        f"❌ Ошибки: {stats['wrong']}\n\n"
         f"{next_word['word']}"
     )
 
